@@ -64,10 +64,14 @@ final class TownyRelationServiceAdapter implements TeamsRelationService {
         }
         final TeamRelation effective = event.getNewRelation();
         if (effective == TeamRelation.ALLY) {
-            return setSymmetricAlly(fromTown, toTown, true);
+            setSymmetricEnemy(fromTown, toTown, false);
+            setSymmetricAlly(fromTown, toTown, true);
+            return isAlly(fromTown, toTown);
         }
         if (effective == TeamRelation.ENEMY) {
-            return setSymmetricEnemy(fromTown, toTown, true);
+            setSymmetricAlly(fromTown, toTown, false);
+            setSymmetricEnemy(fromTown, toTown, true);
+            return isEnemy(fromTown, toTown);
         }
         if (effective == TeamRelation.NEUTRAL || effective == TeamRelation.TRUCE) {
             return setNeutralBetween(fromTown, toTown);
@@ -159,39 +163,41 @@ final class TownyRelationServiceAdapter implements TeamsRelationService {
     }
 
     /**
-     * Sets alliance symmetrically between two towns.
+     * Adds or removes an alliance in both directions.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @param enabled true to ally, false to remove ally
-     * @return true when at least one relation write succeeded
+     * @param fromTown first town
+     * @param toTown second town
+     * @param enabled whether the relation should exist
+     * @return true when the relation changed
      */
     private static boolean setSymmetricAlly(final Object fromTown, final Object toTown, final boolean enabled) {
-        final boolean first = setAlly(fromTown, toTown, enabled);
-        final boolean second = setAlly(toTown, fromTown, enabled);
+        final String method = enabled ? "addAlly" : "removeAlly";
+        final boolean first = writeRelation(fromTown, toTown, method, "hasAlly", enabled);
+        final boolean second = writeRelation(toTown, fromTown, method, "hasAlly", enabled);
         return first || second;
     }
 
     /**
-     * Sets hostility symmetrically between two towns.
+     * Adds or removes enmity in both directions.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @param enabled true to enemy, false to remove enemy
-     * @return true when at least one relation write succeeded
+     * @param fromTown first town
+     * @param toTown second town
+     * @param enabled whether the relation should exist
+     * @return true when the relation changed
      */
     private static boolean setSymmetricEnemy(final Object fromTown, final Object toTown, final boolean enabled) {
-        final boolean first = setEnemy(fromTown, toTown, enabled);
-        final boolean second = setEnemy(toTown, fromTown, enabled);
+        final String method = enabled ? "addEnemy" : "removeEnemy";
+        final boolean first = writeRelation(fromTown, toTown, method, "hasEnemy", enabled);
+        final boolean second = writeRelation(toTown, fromTown, method, "hasEnemy", enabled);
         return first || second;
     }
 
     /**
-     * Clears ally/enemy state between towns.
+     * Removes any alliance or enmity between two towns.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @return true when any relation changed
+     * @param fromTown first town
+     * @param toTown second town
+     * @return true when the relation changed
      */
     private static boolean setNeutralBetween(final Object fromTown, final Object toTown) {
         final boolean allyChanged = setSymmetricAlly(fromTown, toTown, false);
@@ -200,129 +206,58 @@ final class TownyRelationServiceAdapter implements TeamsRelationService {
     }
 
     /**
-     * Sets ally relation in one direction.
+     * Writes one side of a relation and confirms it, since Towny's writers return nothing.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @param enabled true to add ally, false to remove ally
-     * @return true when a supported method call succeeded
+     * @param source town to change
+     * @param target other town
+     * @param writer Towny method that changes the relation
+     * @param reader Towny method that reads the relation
+     * @param expected state wanted afterwards
+     * @return true when the relation changed
      */
-    private static boolean setAlly(final Object fromTown, final Object toTown, final boolean enabled) {
-        if (enabled) {
-            return callTownRelationWrite(fromTown, toTown, "addAlly", "setAlly", "addAllyTown");
+    private static boolean writeRelation(final Object source, final Object target, final String writer,
+            final String reader, final boolean expected) {
+        if (hasRelation(source, target, reader) == expected) {
+            return false;
         }
-        return callTownRelationWrite(fromTown, toTown, "removeAlly", "removeAllyTown");
+        TownyReflection.invoke(source, writer, new Class<?>[] {target.getClass()}, new Object[] {target});
+        TownyReflection.invoke(source, "save");
+        return hasRelation(source, target, reader) == expected;
     }
 
     /**
-     * Sets enemy relation in one direction.
+     * Reads one side of a relation.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @param enabled true to add enemy, false to remove enemy
-     * @return true when a supported method call succeeded
+     * @param source town to read
+     * @param target other town
+     * @param reader Towny method that reads the relation
+     * @return true when the relation exists
      */
-    private static boolean setEnemy(final Object fromTown, final Object toTown, final boolean enabled) {
-        if (enabled) {
-            return callTownRelationWrite(fromTown, toTown, "addEnemy", "setEnemy", "addEnemyTown");
-        }
-        return callTownRelationWrite(fromTown, toTown, "removeEnemy", "removeEnemyTown");
+    private static boolean hasRelation(final Object source, final Object target, final String reader) {
+        return Boolean.TRUE.equals(TownyReflection.invoke(source, reader,
+            new Class<?>[] {target.getClass()}, new Object[] {target}));
     }
 
     /**
-     * Checks ally relation between towns.
+     * Returns whether the first town lists the second as an ally.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @return true when Towny reports ally
+     * @param fromTown first town
+     * @param toTown second town
+     * @return true when the relation exists
      */
     private static boolean isAlly(final Object fromTown, final Object toTown) {
-        return callTownRelationRead(fromTown, toTown, "hasAlly", "isAlly", "isAlliedWith");
+        return hasRelation(fromTown, toTown, "hasAlly");
     }
 
     /**
-     * Checks enemy relation between towns.
+     * Returns whether the first town lists the second as an enemy.
      *
-     * @param fromTown source town
-     * @param toTown target town
-     * @return true when Towny reports enemy
+     * @param fromTown first town
+     * @param toTown second town
+     * @return true when the relation exists
      */
     private static boolean isEnemy(final Object fromTown, final Object toTown) {
-        return callTownRelationRead(fromTown, toTown, "hasEnemy", "isEnemy", "isEnemyWith");
-    }
-
-    /**
-     * Invokes one of the given boolean relation-read methods.
-     *
-     * @param source source town
-     * @param target target town
-     * @param methods candidate method names
-     * @return true when any method returns true
-     */
-    private static boolean callTownRelationRead(final Object source, final Object target, final String... methods) {
-        final UUID targetId = townUuid(target);
-        for (final String method : methods) {
-            final Object byTown = TownyReflection.invoke(source, method, new Class<?>[] {target.getClass()},
-                new Object[] {target});
-            if (byTown instanceof Boolean && (Boolean) byTown) {
-                return true;
-            }
-            final Object byUuid = TownyReflection.invoke(source, method, new Class<?>[] {UUID.class},
-                new Object[] {targetId});
-            if (byUuid instanceof Boolean && (Boolean) byUuid) {
-                return true;
-            }
-            final String targetName = townName(target);
-            final Object byName = TownyReflection.invoke(source, method, new Class<?>[] {String.class},
-                new Object[] {targetName});
-            if (byName instanceof Boolean && (Boolean) byName) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Invokes one of the given relation-write methods and returns whether any call succeeded.
-     *
-     * @param source source town
-     * @param target target town
-     * @param methods candidate method names
-     * @return true when any write method reports success
-     */
-    private static boolean callTownRelationWrite(final Object source, final Object target, final String... methods) {
-        boolean changed = false;
-        final UUID targetId = townUuid(target);
-        final String targetName = townName(target);
-        for (final String method : methods) {
-            changed = callTownRelationWriteWithSignature(source, target, target.getClass(), method, changed);
-            changed = callTownRelationWriteWithSignature(source, targetId, UUID.class, method, changed);
-            changed = callTownRelationWriteWithSignature(source, targetName, String.class, method, changed);
-        }
-        return changed;
-    }
-
-    /**
-     * Attempts a single reflective relation write and merges into the aggregate changed flag.
-     *
-     * @param source source town
-     * @param argument write argument
-     * @param argumentType write argument type
-     * @param method method name
-     * @param alreadyChanged current changed flag
-     * @return updated changed flag
-     */
-    private static boolean callTownRelationWriteWithSignature(final Object source, final Object argument,
-            final Class<?> argumentType, final String method, final boolean alreadyChanged) {
-        final Object value = TownyReflection.invoke(source, method, new Class<?>[] {argumentType},
-            new Object[] {argument});
-        if (value == null) {
-            return alreadyChanged;
-        }
-        if (value instanceof Boolean) {
-            return alreadyChanged || (Boolean) value;
-        }
-        return true;
+        return hasRelation(fromTown, toTown, "hasEnemy");
     }
 
     /**
@@ -344,20 +279,6 @@ final class TownyRelationServiceAdapter implements TeamsRelationService {
             return (UUID) legacyUuid;
         }
         return null;
-    }
-
-    /**
-     * Extracts town name from a Towny town object.
-     *
-     * @param town town object
-     * @return town name or null
-     */
-    private static String townName(final Object town) {
-        if (town == null) {
-            return null;
-        }
-        final Object value = TownyReflection.invoke(town, "getName");
-        return value instanceof String ? (String) value : null;
     }
 
     /**

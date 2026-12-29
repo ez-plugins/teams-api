@@ -144,7 +144,7 @@ final class BetterTeamsServiceAdapter implements TeamsService {
             return false;
         }
         final TeamPlayer player = team.getTeamPlayer(Bukkit.getOfflinePlayer(playerUUID));
-        if (player != null && player.getRank() == PlayerRank.OWNER) {
+        if (player == null || player.getRank() == PlayerRank.OWNER) {
             return false;
         }
         return team.removePlayer(Bukkit.getOfflinePlayer(playerUUID));

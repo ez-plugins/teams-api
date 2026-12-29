@@ -40,10 +40,10 @@ final class KingdomsXServiceAdapter implements TeamsService {
             return Optional.empty();
         }
 
-        final Kingdom kingdom = new Kingdom(UUID.randomUUID(), name);
+        // The constructor takes the king's id, joins them with the king rank and
+        // generates the kingdom id itself.
+        final Kingdom kingdom = new Kingdom(ownerUUID, name);
         Kingdoms.get().getDataCenter().getKingdomManager().cache(kingdom, true);
-        owner.joinKingdom(kingdom);
-        kingdom.setKing(owner, resolveKingChangeReason());
         return Optional.of(new KingdomsXTeamAdapter(kingdom));
     }
 

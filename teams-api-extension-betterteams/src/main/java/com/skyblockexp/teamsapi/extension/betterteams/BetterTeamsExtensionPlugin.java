@@ -30,8 +30,9 @@ public final class BetterTeamsExtensionPlugin extends JavaPlugin {
      */
     @Override
     public void onEnable() {
-        if (getServer().getPluginManager().getPlugin("BetterTeams") == null) {
-            getLogger().warning("BetterTeams is not installed; disabling BetterTeams extension.");
+        if (getServer().getPluginManager().getPlugin("BetterTeams") == null
+                || !getServer().getPluginManager().isPluginEnabled("BetterTeams")) {
+            getLogger().warning("BetterTeams is not installed or failed to start; disabling BetterTeams extension.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

@@ -30,8 +30,9 @@ public final class KingdomsXExtensionPlugin extends JavaPlugin {
      */
     @Override
     public void onEnable() {
-        if (getServer().getPluginManager().getPlugin("Kingdoms") == null) {
-            getLogger().warning("KingdomsX is not installed; disabling KingdomsX extension.");
+        if (getServer().getPluginManager().getPlugin("Kingdoms") == null
+                || !getServer().getPluginManager().isPluginEnabled("Kingdoms")) {
+            getLogger().warning("KingdomsX is not installed or failed to start; disabling KingdomsX extension.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
