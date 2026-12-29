@@ -253,7 +253,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           JAR_PATH: ${{ steps.plugin_jar.outputs.path }}
-          EXTRA_JAR_PATHS: ${{ steps.ext_betterteams_jar.outputs.path }}:${{ steps.ext_towny_jar.outputs.path }}:${{ steps.ext_kingdomsx_jar.outputs.path }}
+          EXTRA_JAR_PATHS: ${{ steps.ext_betterteams_jar.outputs.path }}:${{ steps.ext_towny_jar.outputs.path }}
         run: python3 /tmp/modrinth_upload.py plugin
 
       - name: Upload Velocity release to Modrinth
