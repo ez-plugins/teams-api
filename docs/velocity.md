@@ -47,7 +47,7 @@ out after **5 seconds** if no response arrives.
 | Requirement | Version |
 |-------------|---------|
 | Java | **17** or newer |
-| Velocity | **3.x** |
+| Velocity | **3.x** or **4.x** (4.x requires Java 25) |
 | Backend | Paper, Spigot, Purpur, or Folia **1.16+** |
 | Backend plugin | `teams-api-plugin` AND a `TeamsService` provider |
 

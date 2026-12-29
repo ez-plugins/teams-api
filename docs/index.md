@@ -9,7 +9,7 @@ permalink: /
 # TeamsAPI
 
 [![JitPack](https://jitpack.io/v/ez-plugins/teams-api.svg)](https://jitpack.io/#ez-plugins/teams-api)
-[![GitHub Packages](https://img.shields.io/badge/GitHub_Packages-2.3.0-blue?logo=github)](https://github.com/ez-plugins/teams-api/packages)
+[![GitHub Packages](https://img.shields.io/badge/GitHub_Packages-2.6.0-blue?logo=github)](https://github.com/ez-plugins/teams-api/packages)
 
 **TeamsAPI** is a passive bridge plugin for Paper, Spigot, Purpur, and Folia
 servers running Minecraft 1.16+, modelled on [Vault](https://github.com/MilkBowl/VaultAPI).
@@ -72,7 +72,7 @@ backend server directly.
 <dependency>
   <groupId>com.github.ez-plugins</groupId>
   <artifactId>teams-api</artifactId>
-  <version>2.3.0</version>
+  <version>2.6.0</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -136,6 +136,6 @@ public void onEnable() {
 
 | Requirement | Version |
 |-------------|---------|
-| Java | **17** or newer (Java 25 recommended) |
+| Java | **17** or newer; Minecraft 26.1 and later require **25** |
 | Server software | Paper, Spigot, Purpur, or Folia **1.16+** |
 | Build tool | Maven **3.8+** or Gradle **8+** |

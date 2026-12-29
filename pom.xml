@@ -6,7 +6,7 @@
 
     <groupId>com.github.ez-plugins</groupId>
     <artifactId>teams-api-parent</artifactId>
-    <version>2.5.0</version>
+    <version>2.6.0</version>
     <packaging>pom</packaging>
     <name>TeamsAPI Parent</name>
     <description>Universal Teams API for Minecraft: bridges team plugins with a clean, timeless interface.</description>
@@ -31,12 +31,12 @@
         <!-- Allow CI to override the BungeeCord API version via -Dbungee.version -->
         <bungee.version>1.21-R0.4</bungee.version>
         <!-- Allow CI to override Paper API version via -Dpaper.version -->
-        <paper.version>26.1.2.build.57-stable</paper.version>
+        <paper.version>26.3.build.278-stable</paper.version>
         <betterteams.version>5.1.2</betterteams.version>
         <kingdomsx.version>1.17.18.1-BETA</kingdomsx.version>
         <mockbukkit.groupId>org.mockbukkit.mockbukkit</mockbukkit.groupId>
-        <mockbukkit.artifactId>mockbukkit-v26.1.2</mockbukkit.artifactId>
-        <mockbukkit.version>4.113.0</mockbukkit.version>
+        <mockbukkit.artifactId>mockbukkit-v26.3</mockbukkit.artifactId>
+        <mockbukkit.version>4.134.1</mockbukkit.version>
         <junit.jupiter.version>6.0.3</junit.jupiter.version>
         <mockito.version>5.23.0</mockito.version>
         <checkstyle.version>10.21.4</checkstyle.version>

@@ -85,7 +85,7 @@ Add the API artifact to your project via [JitPack](https://jitpack.io/#ez-plugin
 <dependency>
     <groupId>com.github.ez-plugins</groupId>
     <artifactId>teams-api</artifactId>
-    <version>2.4.0</version>
+    <version>2.6.0</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -97,7 +97,7 @@ repositories {
     maven { url 'https://jitpack.io' }
 }
 dependencies {
-    compileOnly 'com.github.ez-plugins:teams-api:2.4.0'
+    compileOnly 'com.github.ez-plugins:teams-api:2.6.0'
 }
 ```
 
