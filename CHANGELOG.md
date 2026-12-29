@@ -3,6 +3,18 @@
 All notable changes to TeamsAPI are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.6.1]
+
+### Plugin
+
+- Fixed: `/teamsapi install <extension>` failed with a 404 on 2.6.0, because that
+  release was tagged `2.6.0` and the command only looked for `v2.6.0`. It now
+  tries both forms.
+
+### Build
+
+- The release workflow always tags releases `v<version>`.
+
 ## [2.6.0]
 
 Minecraft version support update. No API changes and no changes required for

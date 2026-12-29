@@ -59,6 +59,8 @@ final class PluginBootstrap implements Listener, PluginMessageListener {
     /** Resource directory in the TeamsAPI jar containing bundled extension jars. */
     private static final String BUNDLED_EXTENSIONS_RESOURCE_DIR = "bundled-extensions/";
 
+    private static final String RELEASE_DOWNLOAD_URL = "https://github.com/ez-plugins/teams-api/releases/download/";
+
     /** Handler for passive power regen; {@code null} when disabled in config. */
     private PassivePowerHandler passiveHandler;
 
@@ -558,20 +560,25 @@ final class PluginBootstrap implements Listener, PluginMessageListener {
         final String artifactName = INSTALLABLE_EXTENSIONS.get(extensionId);
         final String version = PluginRegistry.getPlugin().getDescription().getVersion();
         final String fileName = artifactName + "-" + version + ".jar";
-        final String url = "https://github.com/ez-plugins/teams-api/releases/download/v"
-            + version + "/" + fileName;
         final Path destination = getExtensionsDirectory().resolve(fileName);
         ensureExtensionsDirectory();
 
-        try (var stream = new java.net.URL(url).openStream()) {
-            Files.copy(stream, destination, StandardCopyOption.REPLACE_EXISTING);
-            sender.sendMessage("[TeamsAPI] Installed extension '" + extensionId + "' to " + destination + ".");
-            sender.sendMessage("[TeamsAPI] Load it with: /teamsapi load " + fileName);
+        // Release tags are normally "v<version>", but 2.6.0 was tagged without the prefix.
+        String error = "";
+        for (final String tag : List.of("v" + version, version)) {
+            final String url = RELEASE_DOWNLOAD_URL + tag + "/" + fileName;
+            try (var stream = new java.net.URL(url).openStream()) {
+                Files.copy(stream, destination, StandardCopyOption.REPLACE_EXISTING);
+                sender.sendMessage("[TeamsAPI] Installed extension '" + extensionId + "' to " + destination + ".");
+                sender.sendMessage("[TeamsAPI] Load it with: /teamsapi load " + fileName);
+                return;
+            }
+            catch (java.io.IOException exception) {
+                error = exception.getMessage();
+            }
         }
-        catch (java.io.IOException exception) {
-            sender.sendMessage("[TeamsAPI] Failed to download extension from: " + url);
-            sender.sendMessage("[TeamsAPI] Error: " + exception.getMessage());
-        }
+        sender.sendMessage("[TeamsAPI] Failed to download " + fileName + " from " + RELEASE_DOWNLOAD_URL);
+        sender.sendMessage("[TeamsAPI] Error: " + error);
     }
 
     /**
