@@ -12,9 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
-
 /**
  * TeamsAPI TeamsService adapter for Towny.
  */
@@ -25,6 +22,9 @@ final class TownyServiceAdapter implements TeamsService {
 
     /** Towny data source object. */
     private final Object dataSource;
+
+    /** TownyUniverse instance, which holds the town and resident registries. */
+    private final Object universe;
 
     /** Town class. */
     private final Class<?> townClass;
@@ -44,7 +44,9 @@ final class TownyServiceAdapter implements TeamsService {
         this.residentClass = TownyReflection.loadClass("com.palmergames.bukkit.towny.object.Resident");
         this.townyApi = apiClass != null ? TownyReflection.invokeStatic(apiClass, "getInstance") : null;
         this.dataSource = townyApi != null ? TownyReflection.invoke(townyApi, "getDataSource") : null;
-        this.capabilities = new TownyCapabilities(dataSource, residentClass);
+        final Class<?> universeClass = TownyReflection.loadClass("com.palmergames.bukkit.towny.TownyUniverse");
+        this.universe = TownyReflection.invokeStatic(universeClass, "getInstance");
+        this.capabilities = new TownyCapabilities(universe, residentClass);
     }
 
     @Override
@@ -57,16 +59,16 @@ final class TownyServiceAdapter implements TeamsService {
             return Optional.empty();
         }
         final Object resident = getResident(ownerUUID);
-        if (resident == null) {
+        if (resident == null || Boolean.TRUE.equals(TownyReflection.invoke(resident, "hasTown"))) {
             return Optional.empty();
         }
-        TownyReflection.invoke(dataSource, "newTown", new Class<?>[] {String.class}, new Object[] {name});
+        TownyReflection.invoke(universe, "newTown", new Class<?>[] {String.class}, new Object[] {name});
         final Object town = getTownByName(name);
         if (town == null) {
             return Optional.empty();
         }
-        TownyReflection.invoke(town, "setMayor", new Class<?>[] {residentClass}, new Object[] {resident});
         TownyReflection.invoke(resident, "setTown", new Class<?>[] {townClass}, new Object[] {town});
+        TownyReflection.invoke(town, "setMayor", new Class<?>[] {residentClass}, new Object[] {resident});
         TownyReflection.invoke(dataSource, "saveTown", new Class<?>[] {townClass}, new Object[] {town});
         TownyReflection.invoke(dataSource, "saveResident", new Class<?>[] {residentClass}, new Object[] {resident});
         return Optional.of(new TownyTeamAdapter(town));
@@ -78,8 +80,15 @@ final class TownyServiceAdapter implements TeamsService {
         if (town == null) {
             return false;
         }
-        TownyReflection.invoke(dataSource, "removeTown", new Class<?>[] {townClass}, new Object[] {town});
-        return true;
+        final Class<?> causeClass =
+            TownyReflection.loadClass("com.palmergames.bukkit.towny.event.DeleteTownEvent$Cause");
+        final Object cause = TownyReflection.invokeStatic(causeClass, "valueOf",
+            new Class<?>[] {String.class}, new Object[] {"UNKNOWN"});
+        if (cause == null) {
+            return false;
+        }
+        return Boolean.TRUE.equals(TownyReflection.invoke(dataSource, "removeTown",
+            new Class<?>[] {townClass, causeClass}, new Object[] {town, cause}));
     }
 
     @Override
@@ -119,10 +128,10 @@ final class TownyServiceAdapter implements TeamsService {
 
     @Override
     public Collection<Team> getAllTeams() {
-        if (dataSource == null) {
+        if (universe == null) {
             return Collections.emptyList();
         }
-        final Object towns = TownyReflection.invoke(dataSource, "getTowns");
+        final Object towns = TownyReflection.invoke(universe, "getTowns");
         if (!(towns instanceof Collection<?>)) {
             return Collections.emptyList();
         }
@@ -281,12 +290,11 @@ final class TownyServiceAdapter implements TeamsService {
      * @return resident or null
      */
     private Object getResident(final UUID uuid) {
-        final OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
-        if (offlinePlayer.getName() == null || dataSource == null) {
+        if (universe == null || uuid == null) {
             return null;
         }
-        return TownyReflection.invoke(dataSource, "getResident", new Class<?>[] {String.class},
-            new Object[] {offlinePlayer.getName()});
+        return TownyReflection.invoke(universe, "getResident", new Class<?>[] {UUID.class},
+            new Object[] {uuid});
     }
 
     /**
@@ -296,13 +304,13 @@ final class TownyServiceAdapter implements TeamsService {
      * @return town or null
      */
     private Object getTownByName(final String name) {
-        if (dataSource == null || name == null) {
+        if (universe == null || name == null) {
             return null;
         }
         if (!capabilities.hasTownByNameLookup()) {
             return null;
         }
-        return TownyReflection.invoke(dataSource, "getTown", new Class<?>[] {String.class},
+        return TownyReflection.invoke(universe, "getTown", new Class<?>[] {String.class},
             new Object[] {name});
     }
 
@@ -313,23 +321,23 @@ final class TownyServiceAdapter implements TeamsService {
      * @return town or null
      */
     private Object getTownByUuid(final UUID uuid) {
-        if (dataSource == null || uuid == null) {
+        if (universe == null || uuid == null) {
             return null;
         }
         Object town = null;
         if (capabilities.hasTownByUuidLookup()) {
-            town = TownyReflection.invoke(dataSource, "getTown", new Class<?>[] {UUID.class},
+            town = TownyReflection.invoke(universe, "getTown", new Class<?>[] {UUID.class},
                 new Object[] {uuid});
         }
         if (town != null) {
             return town;
         }
-        final Object towns = TownyReflection.invoke(dataSource, "getTowns");
+        final Object towns = TownyReflection.invoke(universe, "getTowns");
         if (!(towns instanceof Collection<?>)) {
             return null;
         }
         for (final Object candidate : (Collection<?>) towns) {
-            final Object candidateId = TownyReflection.invoke(candidate, "getUuid");
+            final Object candidateId = TownyReflection.invoke(candidate, "getUUID");
             if (uuid.equals(candidateId)) {
                 town = candidate;
                 break;

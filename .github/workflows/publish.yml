@@ -206,6 +206,7 @@ jobs:
               '1.21', '1.21.1', '1.21.2', '1.21.3', '1.21.4', '1.21.5',
               '1.21.6', '1.21.7', '1.21.8', "1.21.9", '1.21.10', '1.21.11',
               '26.1', '26.1.1', '26.1.2',
+              '26.2', '26.3', '26.4', '26.4.1',
           ]
 
           file_parts = ['file']
@@ -252,7 +253,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           JAR_PATH: ${{ steps.plugin_jar.outputs.path }}
-          EXTRA_JAR_PATHS: ${{ steps.ext_betterteams_jar.outputs.path }}:${{ steps.ext_towny_jar.outputs.path }}:${{ steps.ext_kingdomsx_jar.outputs.path }}
+          EXTRA_JAR_PATHS: ${{ steps.ext_betterteams_jar.outputs.path }}:${{ steps.ext_towny_jar.outputs.path }}
         run: python3 /tmp/modrinth_upload.py plugin
 
       - name: Upload Velocity release to Modrinth

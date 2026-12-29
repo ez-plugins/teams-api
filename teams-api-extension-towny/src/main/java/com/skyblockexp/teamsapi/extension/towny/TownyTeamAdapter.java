@@ -29,7 +29,7 @@ final class TownyTeamAdapter implements Team {
 
     @Override
     public UUID getId() {
-        final Object uuid = TownyReflection.invoke(town, "getUuid");
+        final Object uuid = TownyReflection.invoke(town, "getUUID");
         if (uuid instanceof UUID) {
             return (UUID) uuid;
         }

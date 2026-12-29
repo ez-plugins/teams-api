@@ -26,7 +26,7 @@ plugin you choose.
 
 | Requirement | Version |
 |-------------|---------|
-| Java | **17** or newer (Java 25 recommended) |
+| Java | **17** or newer; Minecraft 26.1 and later require **25** |
 | Server software | Paper, Spigot, Purpur, or Folia — **1.16 or newer** |
 | Team plugin | Any plugin that registers a `TeamsService` provider |
 

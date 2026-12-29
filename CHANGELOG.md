@@ -3,6 +3,41 @@
 All notable changes to TeamsAPI are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.6.0]
+
+Minecraft version support update. No API changes and no changes required for
+existing providers or consumers.
+
+### Plugin
+
+- Built against Paper 26.3 (was 26.1.2).
+- Added Minecraft 26.2, 26.3, 26.4 and 26.4.1 to the supported versions.
+- `TeamsAPI.API_VERSION` updated to `2.6.0`.
+- KingdomsX: version 1.17.28 lists support for Minecraft 26.3, but it does not load
+  on 26.4, so the KingdomsX extension cannot be used on 26.4.
+
+### Extensions
+
+- Fixed: the Towny extension could not find, list, create or delete towns, because
+  it looked them up on the Towny data source instead of `TownyUniverse`.
+- Fixed: Towny team IDs were reported as an all-zero UUID.
+- Fixed: setting a Towny relation reported failure, and `ALLY` and `ENEMY` could
+  both be set for the same pair of towns.
+- Fixed: the BetterTeams extension threw `NullPointerException` from `removeMember`
+  for a player who was not in the team.
+- Fixed: kingdoms created through the KingdomsX extension had an extra member
+  with a random UUID.
+- The extensions now disable themselves with a warning when their team plugin
+  failed to start, instead of throwing `NoClassDefFoundError`.
+
+### Build
+
+- Tests run on MockBukkit `v26.3` 4.134.1.
+- JitPack builds use the published MockBukkit artifact instead of building it
+  from source.
+- Smoke tests cover Minecraft 1.21.11, 26.3 and 26.4.1, and download servers
+  through the PaperMC Fill v3 API.
+
 ## [2.5.0]
 
 Non-breaking additions. No changes required for existing providers or consumers.

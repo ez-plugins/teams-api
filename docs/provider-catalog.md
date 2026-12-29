@@ -66,7 +66,8 @@ Legend: `Y` = supported, `N` = not supported/unknown, `P` = partial/provider-dep
 - Install `teams-api-plugin` first.
 - Install one provider (native provider plugin or TeamsAPI extension module).
 - TeamsAPI provisions bundled official extensions to `plugins/TeamsAPI/extensions/` on startup.
-- Modrinth/GitHub releases include the standalone extension JARs for manual download.
+- GitHub releases include all standalone extension JARs for manual download. Modrinth includes the
+  BetterTeams and Towny ones; KingdomsX is left off because it does not load on every listed version.
 - For official extensions, you can install and load in-game:
   - `/teamsapi install betterteams` then `/teamsapi load teams-api-extension-betterteams-<version>.jar`
   - `/teamsapi install towny` then `/teamsapi load teams-api-extension-towny-<version>.jar`

@@ -23,8 +23,9 @@ public final class TownyExtensionPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if (getServer().getPluginManager().getPlugin("Towny") == null) {
-            getLogger().warning("Towny is not installed; disabling Towny extension.");
+        if (getServer().getPluginManager().getPlugin("Towny") == null
+                || !getServer().getPluginManager().isPluginEnabled("Towny")) {
+            getLogger().warning("Towny is not installed or failed to start; disabling Towny extension.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
